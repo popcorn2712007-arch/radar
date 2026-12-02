@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>ESP32 Radar Monitoring</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">IOT MONITORING SYSTEM</p>
+      <h1>ESP32 Radar Dashboard</h1>
+      <p class="subtitle">Real-time human detection and sensor status</p>
+    </div>
+    <div class="header-status">
+      <span class="status-dot" id="connectionDot"></span>
+      <span id="connectionText">กำลังรอการเชื่อมต่อ</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="connection-panel panel">
+      <div class="section-heading">
+        <div>
+          <h2>การเชื่อมต่ออุปกรณ์</h2>
+          <p>กรอก IP Address ของ ESP32 เช่น 192.168.1.105</p>
+        </div>
+        <span class="tag">HTTP API</span>
+      </div>
+      <div class="connection-controls">
+        <label class="sr-only" for="esp32Address">ESP32 address</label>
+        <input id="esp32Address" type="text" placeholder="http://192.168.1.105" autocomplete="url">
+        <button id="connectBtn" class="primary-btn">เชื่อมต่อ</button>
+        <button id="disconnectBtn" class="secondary-btn" disabled>หยุดเชื่อมต่อ</button>
+      </div>
+      <p class="hint" id="connectionHint">API ที่ใช้: <code>/api/status</code></p>
+    </section>
+
+    <section class="device-strip">
+      <div><span class="muted">Wi-Fi</span><strong id="wifiStatus" class="neutral">รอข้อมูล</strong></div>
+      <div><span class="muted">ESP32 IP</span><strong id="deviceIp">---</strong></div>
+      <div><span class="muted">SSID</span><strong id="wifiSsid">---</strong></div>
+      <div><span class="muted">Uptime</span><strong id="uptime">---</strong></div>
+    </section>
+
+    <section class="section-heading section-title">
+      <div>
+        <h2>สถานะเซนเซอร์</h2>
+        <p>ข้อมูลล่าสุดจาก ESP32</p>
+      </div>
+      <span class="live-label"><span class="live-dot"></span> LIVE</span>
+    </section>
+
+    <section class="cards-grid">
+      <article class="metric-card presence-card">
+        <div class="card-top"><span class="metric-icon">◉</span><span class="muted">HUMAN DETECTION</span></div>
+        <strong id="presence" class="metric-value">---</strong>
+        <p id="presenceDetail">รอข้อมูลจาก OT2</p>
+      </article>
+
+      <article class="metric-card">
+        <div class="card-top"><span class="metric-icon blue">⌁</span><span class="muted">RADAR RANGE</span></div>
+        <strong class="metric-value"><span id="range">--</span><small> cm</small></strong>
+        <p>ค่าระยะจากข้อความ UART</p>
+      </article>
+
+      <article class="metric-card">
+        <div class="card-top"><span class="metric-icon yellow">●</span><span class="muted">LED GPIO 2</span></div>
+        <strong id="ledStatus" class="metric-value">---</strong>
+        <p>สถานะเอาต์พุต LED</p>
+      </article>
+
+      <article class="metric-card">
+        <div class="card-top"><span class="metric-icon purple">⇅</span><span class="muted">OT2 INPUT</span></div>
+        <strong id="ot2Status" class="metric-value">---</strong>
+        <p>สถานะขาอินพุต</p>
+      </article>
+
+      <article class="metric-card">
+        <div class="card-top"><span class="metric-icon green">↔</span><span class="muted">RADAR UART</span></div>
+        <strong id="uartStatus" class="metric-value">---</strong>
+        <p>รับข้อมูลภายใน 2 วินาที</p>
+      </article>
+
+      <article class="metric-card">
+        <div class="card-top"><span class="metric-icon orange">◷</span><span class="muted">LAST DATA</span></div>
+        <strong class="metric-value"><span id="lastData">---</span><small> sec ago</small></strong>
+        <p>เวลาตั้งแต่รับข้อมูลล่าสุด</p>
+      </article>
+    </section>
+
+    <section class="details-grid">
+      <article class="panel">
+        <div class="section-heading"><div><h2>ข้อมูลอุปกรณ์</h2><p>Device information</p></div></div>
+        <dl class="details-list">
+          <div><dt>ข้อความ Radar ล่าสุด</dt><dd id="lastMessage">---</dd></div>
+          <div><dt>เวลาที่หน้าเว็บอัปเดต</dt><dd id="lastUpdate">---</dd></div>
+          <div><dt>สถานะ API</dt><dd id="apiStatus">ยังไม่เชื่อมต่อ</dd></div>
+        </dl>
+      </article>
+
+      <article class="panel">
+        <div class="section-heading"><div><h2>ประวัติการตรวจจับ</h2><p>รายการล่าสุดในหน้านี้</p></div><button id="clearHistoryBtn" class="text-btn">ล้างประวัติ</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>เวลา</th><th>สถานะ</th><th>ระยะ (cm)</th></tr></thead>
+            <tbody id="historyBody"><tr><td colspan="3" class="empty">ยังไม่มีข้อมูล</td></tr></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <footer>ESP32 Radar Monitoring · Dashboard refreshes every 1 second</footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
